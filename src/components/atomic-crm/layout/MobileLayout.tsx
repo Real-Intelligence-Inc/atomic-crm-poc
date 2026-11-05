@@ -6,13 +6,17 @@ import { ErrorBoundary } from "react-error-boundary";
 
 import { DataImportProvider } from "../dataImport/DataImportProvider";
 import { useConfigurationLoader } from "../root/useConfigurationLoader";
+import { useConfigurationContext } from "../root/ConfigurationContext";
+import { BrandingHead } from "../root/BrandingHead";
 import { MobileNavigation } from "./MobileNavigation";
 import { PullToRefresh } from "./PullToRefresh";
 
 export const MobileLayout = ({ children }: { children: ReactNode }) => {
   useConfigurationLoader();
+  const { title, favicon } = useConfigurationContext();
   return (
     <DataImportProvider>
+      <BrandingHead title={title} favicon={favicon} />
       <PullToRefresh />
       <ErrorBoundary FallbackComponent={Error}>
         <Suspense fallback={<Skeleton className="h-12 w-12 rounded-full" />}>
