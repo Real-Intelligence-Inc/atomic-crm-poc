@@ -1,24 +1,25 @@
 import { useEffect } from "react";
 
 type Branding = { title?: string | null; favicon?: string | null };
-const DEFAULT_TITLE = "Atomic CRM";
+const DEFAULT_TITLE = "Real CRM";
 
-/** Keep both favicon link forms synchronized without restoring the old icon on re-render. */
+/** Ensure the current branded favicon wins over the static fallback and stale browser caches. */
 export function BrandingHead({ title, favicon }: Branding) {
   useEffect(() => {
     document.title = title || DEFAULT_TITLE;
-    const original = document.querySelector<HTMLLinkElement>('link[rel="shortcut icon"]');
-    let icon = document.querySelector<HTMLLinkElement>('link[rel="icon"][data-crm-branding="true"]');
-    if (!icon) {
-      icon = document.createElement("link");
-      icon.rel = "icon";
-      icon.dataset.crmBranding = "true";
-      document.head.appendChild(icon);
-    }
-    const next = favicon || "/favicon.ico";
-    // Assign a fresh icon URL only if the selected branding actually changed.
-    if (icon.getAttribute("href") !== next) icon.setAttribute("href", next);
-    if (original?.getAttribute("href") !== next) original?.setAttribute("href", next);
+    const selected = favicon || "/favicon.ico";
+    const url = new URL(selected, window.location.href);
+    url.searchParams.set("crm_favicon_v", String(Date.now()));
+
+    document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]').forEach((link) => {
+      link.remove();
+    });
+
+    const link = document.createElement("link");
+    link.rel = "icon";
+    link.setAttribute("data-crm-branding", "true");
+    link.href = url.toString();
+    document.head.appendChild(link);
   }, [title, favicon]);
   return null;
 }
